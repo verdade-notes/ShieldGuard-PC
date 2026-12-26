@@ -1,0 +1,10 @@
+*.exe
+*.dll
+*.db
+*.vault
+dist/
+build/
+Output/
+backups/
+.DS_Store
+Thumbs.db
