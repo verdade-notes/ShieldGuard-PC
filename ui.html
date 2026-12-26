@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShieldGuard-PC 安全管家</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei UI","PingFang SC","Segoe UI",sans-serif;background:#eef2f9;color:#1c2430;display:flex;height:100vh;overflow:hidden}
+#sidebar{width:208px;background:linear-gradient(180deg,#12264a,#1b3a6b);color:#c9d6ee;display:flex;flex-direction:column;flex-shrink:0}
+#logo{padding:22px 20px 16px;display:flex;align-items:center;gap:10px}
+#logo .shield{width:40px;height:40px;border-radius:10px;background:linear-gradient(145deg,#2f6fed,#37c978);display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;font-weight:800}
+#logo h1{font-size:17px;color:#fff;line-height:1.25}
+#logo small{font-size:11px;color:#8fa8cf}
+nav{flex:1;padding:6px 10px;overflow-y:auto}
+nav button{display:flex;width:100%;align-items:center;gap:10px;background:none;border:none;color:#c9d6ee;font-size:15px;padding:12px 14px;border-radius:9px;cursor:pointer;text-align:left;font-family:inherit}
+nav button:hover{background:#22365a}
+nav button.active{background:#2f6fed;color:#fff}
+#sidefoot{padding:14px 18px;font-size:12px;color:#8fa8cf;border-top:1px solid #263f68}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{background:#fff;padding:14px 28px;display:flex;align-items:center;gap:14px;border-bottom:1px solid #dde5f2}
+header h2{font-size:20px}
+.badge{background:#e7f7ee;color:#1d9d5f;border-radius:20px;padding:3px 12px;font-size:12px;font-weight:700}
+.badge.warn{background:#fff3e0;color:#d97c06}
+header .spacer{flex:1}
+#content{flex:1;overflow-y:auto;padding:24px 28px}
+.page{display:none}.page.active{display:block}
+.card{background:#fff;border:1px solid #dde5f2;border-radius:14px;padding:20px;margin-bottom:16px}
+.btn{background:#2f6fed;color:#fff;border:none;border-radius:9px;padding:10px 22px;font-size:14px;cursor:pointer;font-family:inherit}
+.btn:hover{background:#245fd6}.btn:disabled{background:#a9bcd9;cursor:wait}
+.btn.ghost{background:#fff;color:#2f6fed;border:1px solid #c4d4f2}
+.btn.danger{background:#d64545}.btn.danger:hover{background:#bc3838}
+.btn.big{font-size:17px;padding:14px 40px;border-radius:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.sub{color:#6b7a90;font-size:13px;margin-bottom:14px;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;background:#eef2fa;color:#42506a;padding:9px 10px}
+td{padding:8px 10px;border-top:1px solid #edf1f8;word-break:break-all;vertical-align:top}
+tr.sel td{background:#dbe8fd}
+tbody tr{cursor:pointer}
+input[type=text]{flex:1;min-width:220px;border:1px solid #c9d4e6;border-radius:9px;padding:10px 12px;font-size:14px;font-family:inherit}
+.status{color:#42506a;font-size:14px;margin:10px 0;white-space:pre-wrap;line-height:1.6}
+#dash-top{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+#score-ring{width:190px;height:190px;border-radius:50%;background:conic-gradient(#37c978 0deg,#dde5f2 0deg);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .8s}
+#score-inner{width:152px;height:152px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#score-num{font-size:52px;font-weight:800;line-height:1}
+#score-label{color:#6b7a90;font-size:13px;margin-top:4px}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px}
+.switch input{width:18px;height:18px;accent-color:#2f6fed}
+#alerts div{padding:8px 12px;background:#fff8e6;border:1px solid #f5deb0;border-radius:9px;margin-bottom:8px;font-size:13px}
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#16233a;color:#fff;padding:12px 24px;border-radius:10px;font-size:14px;display:none;z-index:99;max-width:80vw;white-space:pre-wrap}
+.spinner{display:inline-block;width:16px;height:16px;border:3px solid #c4d4f2;border-top-color:#2f6fed;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sev-high{color:#d64545;font-weight:700}.sev-medium{color:#d97c06;font-weight:700}
+#feature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.fcard{background:#fff;border:1px solid #dde5f2;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.fcard h4{font-size:14px;line-height:1.4}
+.fcard p{font-size:12px;color:#6b7a90;line-height:1.5;flex:1}
+.fcard .cat{font-size:11px;color:#2f6fed;font-weight:700}
+.fcard .danger-tag{font-size:11px;color:#d64545;font-weight:700}
+.fcard button{align-self:flex-start}
+#feature-result{background:#16233a;color:#d7e6ff;border-radius:12px;padding:16px;white-space:pre-wrap;word-break:break-all;font-size:13px;line-height:1.6;max-height:320px;overflow-y:auto;display:none;margin-bottom:16px}
+select{border:1px solid #c9d4e6;border-radius:9px;padding:10px 12px;font-size:14px;font-family:inherit;background:#fff}
+</style>
+</head>
+<body>
+<aside id="sidebar">
+  <div id="logo"><div class="shield">✓</div><div><h1>ShieldGuard</h1><small>电脑安全管家</small></div></div>
+  <nav id="nav"></nav>
+  <div id="sidefoot">实时防护运行中<br>与 Defender 并存更安心</div>
+</aside>
+<div id="main">
+  <header>
+    <h2 id="page-title">电脑体检</h2>
+    <span class="badge" id="admin-badge">检测权限中…</span>
+    <span class="badge" id="guard-badge">实时防护</span>
+    <div class="spacer"></div>
+    <button class="btn ghost" onclick="exitApp()">退出程序</button>
+  </header>
+  <div id="content">
+
+  <section class="page" id="page-dash">
+    <div class="card"><div id="dash-top">
+      <div id="score-ring"><div id="score-inner"><div id="score-num">--</div><div id="score-label">电脑健康分</div></div></div>
+      <div style="flex:1;min-width:300px">
+        <div class="row"><button class="btn big" id="btn-health" onclick="runHealth()">一键体检</button>
+        <button class="btn ghost" onclick="fixHealth()">一键修复（清垃圾）</button></div>
+        <div class="status" id="health-status">点击一键体检，检测磁盘、内存、垃圾、启动项与 Hosts</div>
+        <label class="switch"><input type="checkbox" id="guard-toggle" checked onchange="toggleGuard(this.checked)">
+        实时防护（监控下载/桌面/临时目录新文件 + U 盘插入提醒）</label>
+      </div>
+    </div></div>
+    <div class="card"><h3 style="margin-bottom:12px">体检详情</h3><div id="health-table"><p class="sub">尚未体检</p></div></div>
+    <div class="card"><h3 style="margin-bottom:12px">防护动态</h3><div id="alerts"><p class="sub">暂无告警</p></div></div>
+  </section>
+
+  <section class="page" id="page-scan">
+    <p class="sub">SHA-256 威胁库 + 脚本/PE 启发式检测。查出威胁后由你决定隔离或信任，系统受保护文件不可隔离。</p>
+    <div class="row">
+      <button class="btn" onclick="scan('quick')">快速查杀</button>
+      <button class="btn ghost" onclick="scan('full')">全盘查杀</button>
+      <button class="btn ghost" onclick="scanCustom()">自定义目录…</button>
+    </div>
+    <div class="status" id="scan-status">就绪</div>
+    <div class="card"><div id="scan-table"><p class="sub">暂无结果</p></div></div>
+    <div class="row">
+      <button class="btn danger" onclick="quarantineSelected()">隔离选中</button>
+      <button class="btn ghost" onclick="trustSelected()">信任选中（白名单）</button>
+    </div>
+  </section>
+
+  <section class="page" id="page-clean">
+    <p class="sub">先扫描统计可释放空间，确认后再删除。被占用的文件自动跳过，系统受保护目录永不清理。</p>
+    <div class="row">
+      <button class="btn" onclick="junkScan()">扫描垃圾</button>
+      <button class="btn danger" onclick="junkClean()">清理全部扫描结果</button>
+      <button class="btn ghost" onclick="largeFiles()">排查大文件（&gt;500MB）</button>
+    </div>
+    <div class="status" id="junk-status">就绪</div>
+    <div class="card"><div id="junk-table"><p class="sub">暂无结果</p></div></div>
+  </section>
+
+  <section class="page" id="page-boost">
+    <p class="sub">开机启动项管理（禁用可随时恢复）与内存整理。HKLM 启动项需要管理员权限。</p>
+    <div class="row">
+      <button class="btn" onclick="loadStartup()">刷新</button>
+      <button class="btn ghost" onclick="trimMemory()">整理内存</button>
+      <span class="status" id="mem-info" style="margin:0"></span>
+    </div>
+    <div class="card"><div id="startup-table"><p class="sub">加载中…</p></div></div>
+  </section>
+
+  <section class="page" id="page-popup">
+    <p class="sub">按标题/窗口类规则识别广告弹窗并追溯来源程序。自动拦截为可选开关。</p>
+    <div class="row">
+      <button class="btn" onclick="loadPopups()">扫描弹窗</button>
+      <label class="switch"><input type="checkbox" onchange="popupAuto(this.checked)">自动拦截（每 5 秒）</label>
+    </div>
+    <div class="status" id="popup-status">就绪</div>
+    <div class="card"><div id="popup-table"><p class="sub">暂无结果</p></div></div>
+  </section>
+
+  <section class="page" id="page-net">
+    <p class="sub">各程序的联网连接；可按程序禁止/恢复联网（写入 Windows 防火墙规则，需要管理员权限）。</p>
+    <div class="row">
+      <input type="text" id="fw-path" placeholder="选择要管控的程序 .exe 路径">
+      <button class="btn ghost" onclick="pickInto('exe','fw-path')">浏览…</button>
+      <button class="btn danger" onclick="firewall(true)">禁止联网</button>
+      <button class="btn ghost" onclick="firewall(false)">恢复联网</button>
+      <button class="btn" onclick="loadNetwork()">刷新连接</button>
+    </div>
+    <div class="card"><div id="net-table"><p class="sub">加载中…</p></div></div>
+  </section>
+
+  <section class="page" id="page-apps">
+    <p class="sub">已安装软件清单来自注册表；卸载调用软件官方卸载程序，之后可排查残留文件夹。</p>
+    <div class="row"><button class="btn" onclick="loadApps()">刷新清单</button></div>
+    <div class="card"><div id="apps-table"><p class="sub">加载中…</p></div></div>
+  </section>
+
+  <section class="page" id="page-quar">
+    <p class="sub">隔离文件经混淆存放、不可执行，可一键恢复；信任区文件查杀时自动跳过。</p>
+    <div class="row"><button class="btn" onclick="loadQuarantine()">刷新</button></div>
+    <div class="card"><h3 style="margin-bottom:12px">隔离区</h3><div id="quar-table"></div></div>
+    <div class="card"><h3 style="margin-bottom:12px">信任区（白名单）</h3><div id="trust-table"></div></div>
+  </section>
+
+  <section class="page" id="page-tools">
+    <div class="card"><h3 style="margin-bottom:12px">Hosts 劫持检测</h3>
+      <div class="row"><button class="btn" onclick="hostsCheck()">检测 Hosts</button>
+      <button class="btn ghost" onclick="hostsRestore()">恢复默认（自动备份）</button></div>
+      <div class="status" id="hosts-status"></div></div>
+    <div class="card"><h3 style="margin-bottom:12px">文件粉碎（3 次覆写，不可恢复）</h3>
+      <div class="row"><input type="text" id="shred-path" placeholder="选择要粉碎的文件">
+      <button class="btn ghost" onclick="pickInto('file','shred-path')">浏览…</button>
+      <button class="btn danger" onclick="shred()">粉碎</button></div></div>
+    <div class="card"><h3 style="margin-bottom:12px">浏览器主页锁定</h3>
+      <div class="row"><input type="text" id="home-url" placeholder="https://example.com">
+      <button class="btn" onclick="setHomepage()">锁定主页</button></div></div>
+  </section>
+
+  <section class="page" id="page-features">
+    <p class="sub" id="feature-count">加载功能目录中…</p>
+    <div class="row">
+      <input type="text" id="feature-search" placeholder="搜索功能，如：缓存 / 端口 / 注册表 / 微信" oninput="renderFeatures()">
+      <select id="feature-category" onchange="renderFeatures()"><option value="">全部分类</option></select>
+    </div>
+    <div class="row">
+      <input type="text" id="feature-input" placeholder="部分功能需要输入：文件/目录路径或文本，先填在这里再点运行">
+    </div>
+    <div id="feature-result"></div>
+    <div id="feature-grid"></div>
+  </section>
+
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+const NAV=[["dash","🩺 电脑体检"],["scan","🛡️ 病毒查杀"],["clean","🧹 垃圾清理"],["boost","🚀 电脑加速"],
+["popup","🚫 弹窗拦截"],["net","🌐 流量与防火墙"],["apps","📦 软件管家"],["quar","🔒 隔离与信任"],["tools","🧰 工具箱"],["features","🧩 功能大全"]];
+let threats=[],selectedThreat=-1,apps=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",4200)}
+async function api(path,body){
+  const r=await fetch(path,body!==undefined?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});
+  const d=await r.json();
+  if(!d.ok)throw new Error(d.error||"操作失败");
+  return d;
+}
+function table(headers,rows){
+  if(!rows.length)return '<p class="sub">无数据</p>';
+  return "<table><thead><tr>"+headers.map(h=>"<th>"+h+"</th>").join("")+"</tr></thead><tbody>"+
+    rows.map(r=>"<tr>"+r.map(c=>"<td>"+c+"</td>").join("")+"</tr>").join("")+"</tbody></table>";
+}
+const nav=$("nav");
+NAV.forEach(([id,label],i)=>{
+  const b=document.createElement("button");b.textContent=label;
+  b.onclick=()=>{
+    document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+    $("page-"+id).classList.add("active");
+    $("page-title").textContent=label.slice(3);
+    ({boost:loadStartup,net:loadNetwork,apps:loadApps,quar:loadQuarantine,features:loadFeatures}[id]||(()=>{}))();
+  };
+  if(i===0)b.classList.add("active");
+  nav.appendChild(b);
+});
+$("page-dash").classList.add("active");
+
+async function refreshStatus(){
+  try{const s=await api("/api/status");
+    $("admin-badge").textContent=s.admin?"管理员权限":"普通权限（部分功能受限）";
+    $("admin-badge").className="badge"+(s.admin?"":" warn");
+    $("guard-badge").textContent=s.guard?"实时防护已开启":"实时防护已关闭";
+    $("guard-toggle").checked=s.guard;
+    if(s.alerts&&s.alerts.length)
+      $("alerts").innerHTML=s.alerts.map(a=>"<div>"+esc(a.time)+"　"+esc(a.text)+"</div>").join("");
+  }catch(e){}
+}
+setInterval(refreshStatus,4000);refreshStatus();
+
+async function runHealth(){
+  const btn=$("btn-health");btn.disabled=true;
+  $("health-status").innerHTML='<span class="spinner"></span>体检中…';
+  try{const d=await api("/api/health",{});
+    $("score-num").textContent=d.score;
+    const color=d.score>=75?"#37c978":d.score>=60?"#f5a623":"#d64545";
+    $("score-ring").style.background=`conic-gradient(${color} ${d.score*3.6}deg,#dde5f2 0deg)`;
+    $("health-status").textContent="健康分 "+d.score+(d.score>=90?"，状态优秀":d.score>=75?"，状态良好":d.score>=60?"，建议处理下面问题":"，建议尽快处理");
+    const icon={ok:"✅ 正常",warn:"⚠️ 注意",bad:"❌ 需处理"};
+    $("health-table").innerHTML=table(["项目","状态","详情"],d.items.map(i=>[esc(i.name),icon[i.status],esc(i.detail)]));
+  }catch(e){toast(e.message)}btn.disabled=false;
+}
+async function fixHealth(){
+  if(!confirm("将清理 24 小时前的临时/缓存垃圾文件，继续吗？"))return;
+  try{const d=await api("/api/health/fix",{});toast(d.message);runHealth()}catch(e){toast(e.message)}
+}
+async function toggleGuard(on){try{await api("/api/guard",{On:on});toast(on?"实时防护已开启":"实时防护已关闭");refreshStatus()}catch(e){toast(e.message)}}
+
+async function scan(mode,path){
+  $("scan-status").innerHTML='<span class="spinner"></span>扫描中，文件多时需要一会儿…';
+  try{const d=await api("/api/scan",{Mode:mode,Path:path||""});
+    threats=d.threats;selectedThreat=-1;
+    $("scan-status").textContent=`扫描 ${d.scanned} 个文件，用时 ${d.seconds.toFixed(1)} 秒，发现 ${threats.length} 个威胁（点击一行选中）`;
+    $("scan-table").innerHTML=threats.length?table(["威胁","级别","文件","说明"],
+      threats.map((t,i)=>[esc(t.name),`<span class="sev-${t.severity}">${t.severity}</span>`,esc(t.path),
+        esc(t.detail)+(t.protected?"（系统文件，不可隔离）":"")])):'<p class="sub">🎉 未发现威胁</p>';
+    document.querySelectorAll("#scan-table tbody tr").forEach((tr,i)=>tr.onclick=()=>{
+      selectedThreat=i;document.querySelectorAll("#scan-table tbody tr").forEach(x=>x.classList.remove("sel"));tr.classList.add("sel")});
+  }catch(e){$("scan-status").textContent=e.message}
+}
+async function scanCustom(){
+  try{const d=await api("/api/pick",{Kind:"folder"});scan("custom",d.path)}
+  catch(e){const p=prompt("输入要扫描的目录路径：");if(p)scan("custom",p)}
+}
+async function quarantineSelected(){
+  if(selectedThreat<0)return toast("请先点击选中一个威胁");
+  const t=threats[selectedThreat];
+  if(t.protected)return toast("系统受保护文件不可隔离");
+  if(!confirm("将隔离 "+t.path+"（可恢复），继续吗？"))return;
+  try{const d=await api("/api/quarantine/add",{Path:t.path,Name:t.name});toast(d.message);
+    threats.splice(selectedThreat,1);selectedThreat=-1;
+    $("scan-table").innerHTML=threats.length?"已隔离，重新扫描查看剩余威胁":'<p class="sub">🎉 威胁已处理完</p>';
+  }catch(e){toast(e.message)}
+}
+async function trustSelected(){
+  if(selectedThreat<0)return toast("请先点击选中一个威胁");
+  try{const d=await api("/api/trust/add",{Path:threats[selectedThreat].path});toast(d.message)}catch(e){toast(e.message)}
+}
+
+async function junkScan(){
+  $("junk-status").innerHTML='<span class="spinner"></span>扫描垃圾中…';
+  try{const d=await api("/api/junk/scan",{});
+    $("junk-status").textContent=`共 ${d.count} 个文件，可释放 ${d.totalHuman}`+(d.count>500?"（表格仅显示前 500 个）":"");
+    $("junk-table").innerHTML=table(["类别","大小","文件"],d.items.map(i=>[esc(i.category),fmtSize(i.size),esc(i.path)]));
+  }catch(e){toast(e.message)}
+}
+function fmtSize(n){const u=["B","KB","MB","GB"];let i=0;while(n>=1024&&i<3){n/=1024;i++}return n.toFixed(1)+" "+u[i]}
+async function junkClean(){
+  if(!confirm("将删除扫描到的全部垃圾文件，继续吗？"))return;
+  try{const d=await api("/api/junk/clean",{});toast(d.message);$("junk-table").innerHTML='<p class="sub">已清理</p>';$("junk-status").textContent=d.message}catch(e){toast(e.message)}
+}
+async function largeFiles(){
+  $("junk-status").innerHTML='<span class="spinner"></span>排查大文件中…';
+  try{const d=await api("/api/large",{});
+    $("junk-status").textContent=`找到 ${d.items.length} 个大文件（仅排查，不会自动删除）`;
+    $("junk-table").innerHTML=table(["类别","大小","文件"],d.items.map(i=>[esc(i.category),fmtSize(i.size),esc(i.path)]));
+  }catch(e){toast(e.message)}
+}
+
+async function loadStartup(){
+  try{const d=await api("/api/startup/list");$("mem-info").textContent=d.memory;
+    $("startup-table").innerHTML=d.items.length?table(["启动项","状态","位置","命令","操作"],
+      d.items.map((it,i)=>[esc(it.name),it.enabled?"已启用":"已禁用",esc(it.hive),esc(it.command),
+        `<button class="btn ghost" onclick="toggleStartup(${i})">${it.enabled?"禁用":"启用"}</button>`]))
+      :'<p class="sub">未读取到启动项（非 Windows 环境无此功能）</p>';
+    window._startup=d.items;
+  }catch(e){toast(e.message)}
+}
+async function toggleStartup(i){
+  try{const d=await api("/api/startup/toggle",window._startup[i]);toast(d.message);loadStartup()}catch(e){toast(e.message)}
+}
+async function trimMemory(){try{const d=await api("/api/memory/trim",{});toast(d.message);loadStartup()}catch(e){toast(e.message)}}
+
+async function loadPopups(){
+  try{const d=await api("/api/popups/list");
+    $("popup-status").textContent=d.items.length?`发现 ${d.items.length} 个疑似广告弹窗`:"未发现疑似广告弹窗";
+    $("popup-table").innerHTML=table(["窗口标题","命中规则","来源进程","程序路径","操作"],
+      d.items.map(w=>[esc(w.title),esc(w.matchedRule),esc(w.processName),esc(w.processPath),
+        `<button class="btn danger" onclick="closePopup(${w.hwnd})">关闭</button>`]));
+  }catch(e){toast(e.message)}
+}
+async function closePopup(hwnd){try{await api("/api/popups/close",{HWND:hwnd});setTimeout(loadPopups,600)}catch(e){toast(e.message)}}
+async function popupAuto(on){try{await api("/api/popups/auto",{On:on});toast(on?"自动拦截已开启":"自动拦截已关闭")}catch(e){toast(e.message)}}
+
+async function loadNetwork(){
+  try{const d=await api("/api/network/list");
+    $("net-table").innerHTML=d.items.length?table(["进程","PID","协议","本地","远程","状态"],
+      d.items.map(c=>[esc(c.process),esc(c.pid),esc(c.proto),esc(c.local),esc(c.remote),esc(c.status)]))
+      :'<p class="sub">暂无连接数据（非 Windows 环境无此功能）</p>';
+  }catch(e){toast(e.message)}
+}
+async function pickInto(kind,inputId){
+  try{const d=await api("/api/pick",{Kind:kind});$(inputId).value=d.path}catch(e){toast("请直接在输入框粘贴路径")}
+}
+async function firewall(block){
+  const path=$("fw-path").value.trim();if(!path)return toast("请先选择程序路径");
+  if(block&&!confirm("将禁止 "+path+" 访问网络，继续吗？"))return;
+  try{const d=await api("/api/firewall",{Path:path,Block:block});toast(d.message)}catch(e){toast(e.message)}
+}
+
+async function loadApps(){
+  try{const d=await api("/api/apps/list");apps=d.items;
+    $("apps-table").innerHTML=apps.length?table(["软件","版本","发布者","大小","操作"],
+      apps.map((a,i)=>[esc(a.name),esc(a.version),esc(a.publisher),a.sizeKB?fmtSize(a.sizeKB*1024):"-",
+        `<button class="btn danger" onclick="uninstallApp(${i})">卸载</button>
+         <button class="btn ghost" onclick="leftovers(${i})">查残留</button>`]))
+      :'<p class="sub">未读取到软件清单（非 Windows 环境无此功能）</p>';
+  }catch(e){toast(e.message)}
+}
+async function uninstallApp(i){
+  if(!confirm("将启动 "+apps[i].name+" 的官方卸载程序，继续吗？"))return;
+  try{const d=await api("/api/apps/uninstall",apps[i]);toast(d.message)}catch(e){toast(e.message)}
+}
+async function leftovers(i){
+  try{const d=await api("/api/apps/leftovers",apps[i]);
+    alert(d.items.length?"疑似残留文件夹:\n"+d.items.join("\n"):"未发现明显残留文件夹")}catch(e){toast(e.message)}
+}
+
+async function loadQuarantine(){
+  try{const d=await api("/api/quarantine/list");
+    $("quar-table").innerHTML=d.items.length?table(["威胁","大小","原路径","隔离时间","操作"],
+      d.items.map(it=>[esc(it.threatName),fmtSize(it.size),esc(it.originalPath),esc(it.quarantinedAt),
+        `<button class="btn ghost" onclick="restoreQ('${it.id}')">恢复</button>
+         <button class="btn danger" onclick="deleteQ('${it.id}')">彻底删除</button>`]))
+      :'<p class="sub">隔离区为空</p>';
+    $("trust-table").innerHTML=d.whitelist.length?table(["信任文件","添加时间","操作"],
+      d.whitelist.map(t=>[esc(t.path),esc(t.addedAt),
+        `<button class="btn ghost" onclick="untrust('${esc(t.path).replace(/\\/g,"\\\\").replace(/'/g,"\\'")}')">移出</button>`]))
+      :'<p class="sub">信任区为空</p>';
+  }catch(e){toast(e.message)}
+}
+async function restoreQ(id){
+  if(!confirm("将恢复文件到原位置，若它是真威胁会有风险，继续吗？"))return;
+  try{const d=await api("/api/quarantine/restore",{ID:id});toast(d.message);loadQuarantine()}catch(e){toast(e.message)}
+}
+async function deleteQ(id){
+  if(!confirm("隔离区文件将被永久删除、不可恢复，继续吗？"))return;
+  try{const d=await api("/api/quarantine/delete",{ID:id});toast(d.message);loadQuarantine()}catch(e){toast(e.message)}
+}
+async function untrust(path){try{await api("/api/trust/remove",{Path:path});loadQuarantine()}catch(e){toast(e.message)}}
+
+async function hostsCheck(){try{const d=await api("/api/toolbox/hosts",{});$("hosts-status").textContent=d.message}catch(e){toast(e.message)}}
+async function hostsRestore(){
+  if(!confirm("将备份当前 hosts 后恢复为系统默认，继续吗？"))return;
+  try{const d=await api("/api/toolbox/hosts/restore",{});$("hosts-status").textContent=d.message}catch(e){toast(e.message)}
+}
+async function shred(){
+  const path=$("shred-path").value.trim();if(!path)return toast("请先选择要粉碎的文件");
+  if(!confirm(path+"\n将被 3 次覆写后删除，任何手段都无法恢复，确定吗？"))return;
+  try{const d=await api("/api/toolbox/shred",{Path:path});toast(d.message);$("shred-path").value=""}catch(e){toast(e.message)}
+}
+async function setHomepage(){
+  try{const d=await api("/api/toolbox/homepage",{URL:$("home-url").value.trim()});toast(d.message)}catch(e){toast(e.message)}
+}
+
+let allFeatures=[];
+async function loadFeatures(){
+  if(allFeatures.length)return;
+  try{const d=await api("/api/features");allFeatures=d.items;
+    $("feature-count").textContent=`共 ${d.count} 个可运行功能，${d.categoryOrder.length} 个分类，全部不重复。红色标记为清理/修复类操作，运行前会二次确认。`;
+    const sel=$("feature-category");
+    d.categoryOrder.forEach(c=>{
+      const o=document.createElement("option");o.value=c;
+      o.textContent=`${c} (${d.categories[c]})`;sel.appendChild(o)});
+    renderFeatures();
+  }catch(e){toast(e.message)}
+}
+function renderFeatures(){
+  const q=$("feature-search").value.trim().toLowerCase();
+  const cat=$("feature-category").value;
+  const list=allFeatures.filter(f=>(!cat||f.category===cat)&&
+    (!q||f.name.toLowerCase().includes(q)||f.desc.toLowerCase().includes(q)||f.category.includes(q)));
+  $("feature-grid").innerHTML=list.slice(0,600).map(f=>`
+    <div class="fcard"><div><span class="cat">${esc(f.category)}</span>
+    ${f.danger?' <span class="danger-tag">需确认</span>':''}</div>
+    <h4>${esc(f.name)}</h4><p>${esc(f.desc)}${f.needsInput?'<br>需要输入：'+esc(f.inputHint||''):''}</p>
+    <button class="btn ${f.danger?'danger':'ghost'}" onclick="runFeatureById('${f.id}')">运行</button></div>`).join("")
+    +(list.length>600?`<p class="sub">共 ${list.length} 个匹配，仅显示前 600 个，请用搜索或分类缩小范围</p>`:"");
+}
+async function runFeatureById(id){
+  const f=allFeatures.find(x=>x.id===id);if(!f)return;
+  const input=$("feature-input").value.trim();
+  if(f.needsInput&&!input){toast("这个功能需要先在上方输入框填写："+(f.inputHint||"内容"));$("feature-input").focus();return}
+  if(f.danger&&!confirm("【"+f.name+"】\n"+f.desc+"\n\n确定执行吗？"))return;
+  const panel=$("feature-result");panel.style.display="block";
+  panel.textContent="正在运行: "+f.name+" …";
+  panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+  try{const d=await api("/api/features/run",{ID:id,Input:input,Confirmed:true});
+    panel.textContent="【"+d.name+"】\n"+d.result;
+  }catch(e){panel.textContent="运行失败: "+e.message}
+}
+
+async function exitApp(){
+  if(!confirm("退出后实时防护将停止，确定退出吗？"))return;
+  try{await api("/api/exit",{})}catch(e){}
+  document.body.innerHTML='<div style="margin:auto;text-align:center"><h2>ShieldGuard-PC 已退出</h2><p style="color:#6b7a90;margin-top:10px">可以关闭此窗口了</p></div>';
+}
+</script>
+</body>
+</html>
