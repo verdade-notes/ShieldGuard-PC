@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- 项目更名为 VerdadeGuard（守真管家），避免与同名恶意浏览器扩展混淆
+- 新增 CI：推送自动编译 Windows exe，`v*` 标签自动发 Release
+- 新增 Bug / 功能建议 Issue 模板
+
 ## v1.0.0
 
 首个公开版本。

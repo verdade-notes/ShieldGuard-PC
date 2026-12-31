@@ -1,4 +1,4 @@
-# 🛡️ ShieldGuard-PC
+# 🛡️ VerdadeGuard（守真管家）
 
 **一个 exe，1281 个功能。免安装的 Windows 电脑安全管家。**
 
@@ -7,11 +7,11 @@
 [![Features](https://img.shields.io/badge/Features-1281-brightgreen)](#功能大全)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-ShieldGuard-PC 是一款对标金山毒霸的桌面安全与系统优化工具，用 Go 编写，
+VerdadeGuard（守真管家）是一款对标金山毒霸的桌面安全与系统优化工具，用 Go 编写，
 界面与全部引擎内嵌在单个 `.exe` 里（约 6 MB）：**双击即用，不安装、不依赖
 Python、不写注册表自启**。删除 exe 即卸载干净。
 
-> ⚠️ 本项目与金山软件无任何关联。ShieldGuard-PC 没有内核驱动与云病毒库，
+> ⚠️ 本项目与金山软件无任何关联。VerdadeGuard 没有内核驱动与云病毒库，
 > **不能替代 Windows Defender**，建议两者并存：它负责体检、清理、弹窗、
 > 启动项与可疑文件排查，Defender 负责底层实时防护。
 
@@ -58,7 +58,7 @@ SFC / DISM / Winsock 重置等 50 个系统修复动作。
 
 ### 直接使用（推荐）
 
-1. 从 [Releases](../../releases) 下载 `ShieldGuard-PC.exe`；
+1. 从 [Releases](../../releases) 下载 `VerdadeGuard.exe`；
 2. 双击运行。UAC 弹窗点「是」（防火墙、HKLM 启动项、Hosts 恢复需要管理员
    权限；点「否」也能用，只是这几项受限）；
 3. 界面以独立窗口打开（Edge 应用模式，无地址栏；没有 Edge 时用默认浏览器）。
@@ -69,7 +69,7 @@ SFC / DISM / Winsock 重置等 50 个系统修复动作。
 
 关掉窗口后实时防护仍在后台运行，再次双击 exe 会重新打开界面；
 彻底退出点界面右上角「退出程序」。数据（隔离区、信任区、备份）存放在
-`%LOCALAPPDATA%\ShieldGuard-PC\`。
+`%LOCALAPPDATA%\VerdadeGuard\`。
 
 ### 从源码编译
 
@@ -83,7 +83,7 @@ build-exe.bat
 ```bash
 # Linux / macOS
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \
-  -ldflags "-s -w -H windowsgui" -o ShieldGuard-PC.exe .
+  -ldflags "-s -w -H windowsgui" -o VerdadeGuard.exe .
 ```
 
 零第三方依赖，只用 Go 标准库 + Win32 API（syscall）。
@@ -109,7 +109,7 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \
 ## 🏗️ 架构
 
 ```
-ShieldGuard-PC.exe（单文件）
+VerdadeGuard.exe（单文件）
 ├── main.go              核心引擎：查杀/隔离/清理/体检/工具箱/实时防护 + HTTP API
 ├── features.go          功能墙：1281 个功能的目录与通用执行器
 ├── platform_windows.go  Win32 层：注册表/窗口枚举/服务/提权/文件对话框
@@ -173,7 +173,7 @@ ShieldGuard-PC.exe（单文件）
 让你知道弹窗是谁发的。关闭是向窗口发送关闭消息，不强杀进程；
 开启自动拦截后每 5 秒复查一次新弹窗。
 
-**隔离区**文件以 XOR 混淆后存入 `%LOCALAPPDATA%\ShieldGuard-PC\vault\`，
+**隔离区**文件以 XOR 混淆后存入 `%LOCALAPPDATA%\VerdadeGuard\vault\`，
 扩展名改为 `.vault`，双击无法执行；元数据（原路径、哈希、隔离时间）
 存在同目录的 `store.json`。恢复时校验大小与哈希后原样写回；
 彻底删除则先覆写再删除。信任区是路径白名单，命中后扫描与实时防护都跳过。
@@ -181,7 +181,7 @@ ShieldGuard-PC.exe（单文件）
 ## 🗂️ 数据与文件
 
 程序不写注册表、不加自启、不装服务，所有数据都在
-`%LOCALAPPDATA%\ShieldGuard-PC\` 下：`vault\` 隔离区、`store.json`
+`%LOCALAPPDATA%\VerdadeGuard\` 下：`vault\` 隔离区、`store.json`
 隔离与信任记录、`backups\` 各类备份（Hosts、启动项、配置备份，带时间戳）。
 删掉 exe 再删这个文件夹，系统恢复原样，没有残留。
 

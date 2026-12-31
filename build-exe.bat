@@ -9,7 +9,7 @@ if errorlevel 1 (
 set GOOS=windows
 set GOARCH=amd64
 set CGO_ENABLED=0
-go build -trimpath -ldflags "-s -w -H windowsgui" -o ShieldGuard-PC.exe .
+go build -trimpath -ldflags "-s -w -H windowsgui" -o VerdadeGuard.exe .
 if errorlevel 1 ( echo [错误] 打包失败 & pause & exit /b 1 )
-echo 完成: ShieldGuard-PC.exe（单文件，双击即用）
+echo 完成: VerdadeGuard.exe（单文件，双击即用）
 pause

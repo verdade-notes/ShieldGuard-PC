@@ -1,6 +1,6 @@
 # 参与贡献
 
-感谢你对 ShieldGuard-PC 感兴趣！
+感谢你对 VerdadeGuard 感兴趣！
 
 ## 开发环境
 
@@ -18,7 +18,7 @@ go build -o shieldguard .
 
 ```bash
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \
-  -ldflags "-s -w -H windowsgui" -o ShieldGuard-PC.exe .
+  -ldflags "-s -w -H windowsgui" -o VerdadeGuard.exe .
 ```
 
 ## 新增功能墙条目

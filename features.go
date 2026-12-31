@@ -881,7 +881,7 @@ func buildBackupFeatures() {
 	for _, entry := range targets {
 		parts := strings.SplitN(entry, "|", 2)
 		addFeature(cat, "备份"+parts[0],
-			"把 "+parts[0]+" 复制到 ShieldGuard 备份目录（带时间戳）",
+			"把 "+parts[0]+" 复制到 VerdadeGuard 备份目录（带时间戳）",
 			"backupFile", parts[1], "", false, false, "")
 	}
 	infos := []string{
@@ -1521,7 +1521,7 @@ func sysinfoText(key string) string {
 	case "exportDriverCmd":
 		return "dism /online /export-driver /destination:D:\\DriversBackup"
 	case "restorePointCmd":
-		return "PowerShell 管理员运行: Checkpoint-Computer -Description \"ShieldGuard\" -RestorePointType MODIFY_SETTINGS"
+		return "PowerShell 管理员运行: Checkpoint-Computer -Description \"VerdadeGuard\" -RestorePointType MODIFY_SETTINGS"
 	}
 	return "未知系统信息: " + key
 }

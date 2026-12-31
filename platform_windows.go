@@ -261,7 +261,7 @@ var runKeys = []struct {
 	{"HKLM_WOW64", hkeyLocalMachine, `Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run`},
 }
 
-const disabledSuffix = "_ShieldGuardDisabled"
+const disabledSuffix = "_VerdadeGuardDisabled"
 
 func listStartupItems() []StartupItem {
 	items := []StartupItem{}

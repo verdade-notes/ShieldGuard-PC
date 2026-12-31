@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ShieldGuard-PC 安全管家</title>
+<title>VerdadeGuard 安全管家</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Microsoft YaHei UI","PingFang SC","Segoe UI",sans-serif;background:#eef2f9;color:#1c2430;display:flex;height:100vh;overflow:hidden}
@@ -65,7 +65,7 @@ select{border:1px solid #c9d4e6;border-radius:9px;padding:10px 12px;font-size:14
 </head>
 <body>
 <aside id="sidebar">
-  <div id="logo"><div class="shield">✓</div><div><h1>ShieldGuard</h1><small>电脑安全管家</small></div></div>
+  <div id="logo"><div class="shield">✓</div><div><h1>VerdadeGuard</h1><small>电脑安全管家</small></div></div>
   <nav id="nav"></nav>
   <div id="sidefoot">实时防护运行中<br>与 Defender 并存更安心</div>
 </aside>
@@ -446,7 +446,7 @@ async function runFeatureById(id){
 async function exitApp(){
   if(!confirm("退出后实时防护将停止，确定退出吗？"))return;
   try{await api("/api/exit",{})}catch(e){}
-  document.body.innerHTML='<div style="margin:auto;text-align:center"><h2>ShieldGuard-PC 已退出</h2><p style="color:#6b7a90;margin-top:10px">可以关闭此窗口了</p></div>';
+  document.body.innerHTML='<div style="margin:auto;text-align:center"><h2>VerdadeGuard 已退出</h2><p style="color:#6b7a90;margin-top:10px">可以关闭此窗口了</p></div>';
 }
 </script>
 </body>

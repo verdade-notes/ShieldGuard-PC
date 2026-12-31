@@ -1,4 +1,4 @@
-// ShieldGuard-PC single-file edition.
+// VerdadeGuard single-file edition.
 //
 // One .exe, no installer, no Python, no dependencies: the Kingsoft-style
 // UI is embedded in the binary and served on 127.0.0.1, opened in an
@@ -102,7 +102,7 @@ func appDataDir() string {
 		home, _ := os.UserHomeDir()
 		base = filepath.Join(home, ".local", "share")
 	}
-	dir := filepath.Join(base, "ShieldGuard-PC")
+	dir := filepath.Join(base, "VerdadeGuard")
 	os.MkdirAll(filepath.Join(dir, "vault"), 0o755)
 	return dir
 }
@@ -191,7 +191,7 @@ func sha256Of(path string) (string, error) {
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
-var vaultKey = []byte("ShieldGuardVault-v1")
+var vaultKey = []byte("VerdadeGuardVault-v1")
 
 func xorCopy(src, dst string) error {
 	in, err := os.Open(src)
@@ -756,7 +756,7 @@ func restoreHosts() (string, error) {
 	if err := os.WriteFile(backup, data, 0o644); err != nil {
 		return "", err
 	}
-	def := "# Restored by ShieldGuard-PC\n127.0.0.1 localhost\n::1 localhost\n"
+	def := "# Restored by VerdadeGuard\n127.0.0.1 localhost\n::1 localhost\n"
 	if err := os.WriteFile(hostsPath(), []byte(def), 0o644); err != nil {
 		return "", fmt.Errorf("写入失败（需要管理员权限）: %v", err)
 	}
@@ -955,7 +955,7 @@ func firewallRule(program string, block bool) (string, error) {
 		return "", fmt.Errorf("仅 Windows 支持防火墙规则管理")
 	}
 	base := filepath.Base(program)
-	name := "ShieldGuard-Block-" + base
+	name := "VerdadeGuard-Block-" + base
 	exec.Command("netsh", "advfirewall", "firewall", "delete", "rule", "name="+name).Run()
 	if !block {
 		return "已恢复 " + base + " 联网", nil
@@ -1273,7 +1273,7 @@ func registerAPI(mux *http.ServeMux) {
 		writeJSON(w, map[string]any{"ok": true})
 	})
 	mux.HandleFunc("/api/exit", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, map[string]any{"ok": true, "message": "ShieldGuard-PC 已退出"})
+		writeJSON(w, map[string]any{"ok": true, "message": "VerdadeGuard 已退出"})
 		go func() {
 			time.Sleep(300 * time.Millisecond)
 			os.Exit(0)
@@ -1331,7 +1331,7 @@ func main() {
 		os.Exit(1)
 	}
 	url := "http://" + ln.Addr().String() + "/"
-	fmt.Println("ShieldGuard-PC 安全管家已启动:", url)
+	fmt.Println("VerdadeGuard 安全管家已启动:", url)
 	fmt.Println("关闭界面窗口不会退出程序，在界面右上角点「退出」彻底关闭。")
 	if !*noOpen {
 		go func() {
