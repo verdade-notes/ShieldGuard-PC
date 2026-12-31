@@ -233,7 +233,7 @@ VerdadeGuard.exe（单文件）
 这个项目是他边学边折腾的产物：从一份「全自动杀毒软件构建 Skill」出发，
 一路做成了单文件 exe，又堆出了 1281 个功能。
 
-- 📝 博客：[守真的手记](https://blog.goowish.com)（[关于我](https://blog.goowish.com/about/)）
+- 📝 博客：[守真的手记](https://verdade.eu.org)（[关于我](https://verdade.eu.org/about/)）
 - 🐙 GitHub：[@verdade-notes](https://github.com/verdade-notes)
 - 📺 Bilibili：[space.bilibili.com/3747596099127310](https://space.bilibili.com/3747596099127310)
 
